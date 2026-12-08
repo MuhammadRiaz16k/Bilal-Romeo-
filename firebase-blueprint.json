@@ -1,0 +1,72 @@
+{
+  "entities": {
+    "WebAppProject": {
+      "title": "WebAppProject",
+      "description": "Configuration for converting a website into a custom Android WebView APK project.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "appName": { "type": "string", "description": "Android launcher display name (1-30 chars)" },
+        "websiteUrl": { "type": "string", "description": "Target website URL" },
+        "packageName": { "type": "string", "description": "Reverse-DNS Android applicationId" },
+        "versionName": { "type": "string", "description": "Semantic version name" },
+        "versionCode": { "type": "integer", "description": "Integer build version code" },
+        "themeColorHex": { "type": "string", "description": "Primary brand hex color" },
+        "splashBgColorHex": { "type": "string", "description": "Splash background hex color" },
+        "enableJavaScript": { "type": "boolean" },
+        "enableDomStorage": { "type": "boolean" },
+        "enablePullToRefresh": { "type": "boolean" },
+        "enableZoomControls": { "type": "boolean" },
+        "enableFileUpload": { "type": "boolean" },
+        "enableExternalLinksInBrowser": { "type": "boolean" },
+        "showNavigationBar": { "type": "boolean" },
+        "showSplashScreen": { "type": "boolean" },
+        "fullscreenMode": { "type": "boolean" },
+        "orientationMode": {
+          "type": "string",
+          "enum": ["UNSPECIFIED", "PORTRAIT", "LANDSCAPE"]
+        },
+        "customUserAgent": { "type": "string" },
+        "customCss": { "type": "string" },
+        "customJs": { "type": "string" },
+        "offlineMessage": { "type": "string" },
+        "exportCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "userId",
+        "appName",
+        "websiteUrl",
+        "packageName",
+        "versionName",
+        "versionCode",
+        "themeColorHex",
+        "splashBgColorHex",
+        "enableJavaScript",
+        "enableDomStorage",
+        "enablePullToRefresh",
+        "enableZoomControls",
+        "enableFileUpload",
+        "enableExternalLinksInBrowser",
+        "showNavigationBar",
+        "showSplashScreen",
+        "fullscreenMode",
+        "orientationMode",
+        "customUserAgent",
+        "customCss",
+        "customJs",
+        "offlineMessage",
+        "exportCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/WebAppProject" },
+      "description": "User-owned Web-to-App APK project configurations."
+    }
+  }
+}

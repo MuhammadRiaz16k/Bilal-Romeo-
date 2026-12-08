@@ -1,0 +1,99 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidProject(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.appName is string && data.appName.size() >= 1 && data.appName.size() <= 30 &&
+        data.websiteUrl is string && data.websiteUrl.size() >= 4 && data.websiteUrl.size() <= 500 &&
+        data.packageName is string && data.packageName.size() >= 3 && data.packageName.size() <= 120 &&
+        data.packageName.matches('^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$') &&
+        data.versionName is string && data.versionName.size() >= 1 && data.versionName.size() <= 20 &&
+        data.versionCode is int && data.versionCode >= 1 && data.versionCode <= 999999 &&
+        data.themeColorHex is string && data.themeColorHex.size() >= 7 && data.themeColorHex.size() <= 9 &&
+        data.splashBgColorHex is string && data.splashBgColorHex.size() >= 7 && data.splashBgColorHex.size() <= 9 &&
+        data.enableJavaScript is bool &&
+        data.enableDomStorage is bool &&
+        data.enablePullToRefresh is bool &&
+        data.enableZoomControls is bool &&
+        data.enableFileUpload is bool &&
+        data.enableExternalLinksInBrowser is bool &&
+        data.showNavigationBar is bool &&
+        data.showSplashScreen is bool &&
+        data.fullscreenMode is bool &&
+        data.orientationMode in ['UNSPECIFIED', 'PORTRAIT', 'LANDSCAPE'] &&
+        data.customUserAgent is string && data.customUserAgent.size() <= 300 &&
+        data.customCss is string && data.customCss.size() <= 8000 &&
+        data.customJs is string && data.customJs.size() <= 8000 &&
+        data.offlineMessage is string && data.offlineMessage.size() <= 300 &&
+        data.exportCount is int && data.exportCount >= 0 && data.exportCount <= 1000000 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function projectAllowedKeys() {
+      return [
+        'userId', 'appName', 'websiteUrl', 'packageName', 'versionName', 'versionCode',
+        'themeColorHex', 'splashBgColorHex', 'enableJavaScript', 'enableDomStorage',
+        'enablePullToRefresh', 'enableZoomControls', 'enableFileUpload',
+        'enableExternalLinksInBrowser', 'showNavigationBar', 'showSplashScreen',
+        'fullscreenMode', 'orientationMode', 'customUserAgent', 'customCss', 'customJs',
+        'offlineMessage', 'exportCount', 'createdAt', 'updatedAt'
+      ];
+    }
+
+    match /users/{userId}/projects/{projectId} {
+      allow get: if isOwner(userId) && isValidId(projectId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(projectId) &&
+        incoming().keys().hasAll(projectAllowedKeys()) &&
+        incoming().keys().hasOnly(projectAllowedKeys()) &&
+        isValidProject(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(projectId) &&
+        isValidProject(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'appName', 'websiteUrl', 'packageName', 'versionName', 'versionCode',
+            'themeColorHex', 'splashBgColorHex', 'enableJavaScript', 'enableDomStorage',
+            'enablePullToRefresh', 'enableZoomControls', 'enableFileUpload',
+            'enableExternalLinksInBrowser', 'showNavigationBar', 'showSplashScreen',
+            'fullscreenMode', 'orientationMode', 'customUserAgent', 'customCss', 'customJs',
+            'offlineMessage', 'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['exportCount', 'updatedAt'])
+        );
+
+      allow delete: if isOwner(userId) && isValidId(projectId);
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Web2APK Studio",
+  "description": "Free Web-to-App Android APK project builder with live WebView preview, custom icon and splash styling, GitHub Actions APK export, and AI app architecture advisor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

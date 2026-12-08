@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Web2APK Studio</string>
+    <string name="sign_in_title">Turn Any Website Into an Android App</string>
+    <string name="sign_in_subtitle">Configure, test live in a native WebView, pin to home screen, or export a free ready-to-build Android APK project.</string>
+    <string name="sign_in_button">Sign in with Google</string>
+    <string name="nav_studio">Studio</string>
+    <string name="nav_projects">Projects</string>
+    <string name="nav_architect">AI Architect</string>
+    <string name="inspect_site">Inspect Site</string>
+    <string name="live_preview">Live Preview</string>
+    <string name="export_apk_bundle">Export APK Bundle</string>
+    <string name="pin_shortcut">Pin Web App</string>
+    <string name="save_project">Save Project</string>
+    <string name="new_project">New App</string>
+    <string name="sign_out">Sign out</string>
+</resources>
